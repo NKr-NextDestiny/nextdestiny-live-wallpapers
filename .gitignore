@@ -1,0 +1,9 @@
+# build scratch
+live/_build/debug/
+live/_build/shots/
+live/_build/frames/
+live/_build/*.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
