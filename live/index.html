@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>NDE Live Wallpapers</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#050505;color:#eee;font:14px/1.3 system-ui,Segoe UI,sans-serif;overflow:hidden}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+  nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;padding:14px 16px 18px;
+      background:linear-gradient(transparent,rgba(0,0,0,.85));transition:opacity .4s,transform .4s}
+  nav.hide{opacity:0;transform:translateY(20px);pointer-events:none}
+  button{all:unset;cursor:pointer;width:150px;border-radius:8px;overflow:hidden;background:#111;outline:2px solid transparent;
+         transition:outline-color .2s,transform .2s;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+  button:hover{transform:translateY(-3px)}
+  button.on{outline-color:#ff6a13}
+  button img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+  button span{display:block;padding:6px 8px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#ccc}
+  .hint{position:fixed;top:12px;right:16px;font-size:12px;color:#888;transition:opacity .4s}
+</style></head><body>
+<iframe id="f" allow="fullscreen"></iframe>
+<div class="hint" id="hint">F = Vollbild · H = Leiste aus/ein · ←/→ wechseln</div>
+<nav id="nav"></nav>
+<script>
+const W=[["inferno","Inferno"],["inferno-x","Inferno X"],["bloodfire","Bloodfire"],["torn","Torn"],["shadow","Shadow"],["velocity","Velocity"],["pattern","Pattern"],["pattern-scroll","Pattern Scroll"],["leipzig","Leipzig"]];
+const f=document.getElementById("f"),nav=document.getElementById("nav");let cur=0;
+W.forEach(([k,t],i)=>{const b=document.createElement("button");b.innerHTML=`<img src="${k}/preview.jpg"><span>${t}</span>`;b.onclick=()=>go(i);nav.appendChild(b)});
+function go(i){cur=(i+W.length)%W.length;f.src=W[cur][0]+"/index.html";[...nav.children].forEach((b,j)=>b.classList.toggle("on",j===cur));location.hash=W[cur][0]}
+const h=W.findIndex(w=>w[0]===location.hash.slice(1));go(h<0?0:h);
+function key(e){if(e.key==="h"||e.key==="H"){nav.classList.toggle("hide");document.getElementById("hint").style.opacity=nav.classList.contains("hide")?0:1}
+ if(e.key==="f"||e.key==="F"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+ if(e.key==="ArrowRight")go(cur+1);if(e.key==="ArrowLeft")go(cur-1)}
+addEventListener("keydown",key);
+f.addEventListener("load",()=>{try{f.contentWindow.addEventListener("keydown",key)}catch(_){}});
+// forward mouse so parallax works while hovering the nav too
+addEventListener("mousemove",e=>{try{f.contentWindow.dispatchEvent(new MouseEvent("mousemove",{clientX:e.clientX,clientY:e.clientY}))}catch(_){}});
+</script>
+</body></html>
