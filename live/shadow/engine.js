@@ -1,6 +1,7 @@
 /* NDE Live Wallpaper Engine — WebGL2 shader + GPU-instanced particles.
  * Runs fully offline. Assets come from assets.js (data URLs), config from window.NDE_CONFIG.
  * URL options: ?fps=30  ?scale=0.75  ?particles=0.5  ?nomouse=1
+ * In Wallpaper Engine the FPS limit from its settings applies (unless ?fps= is given).
  */
 (function () {
   "use strict";
@@ -11,6 +12,12 @@
   const PMUL = Q.has("particles") ? +Q.get("particles") : 1;
   const NOMOUSE = Q.has("nomouse");
   const CAPTURE = Q.has("capture");
+  let frameDt = 1 / FPS;
+  // Wallpaper Engine hands over its FPS limit (Settings > Performance) here. Registered right away,
+  // before the assets load, so the first call is not missed. An explicit ?fps= wins.
+  window.wallpaperPropertyListener = Object.assign(window.wallpaperPropertyListener || {}, {
+    applyGeneralProperties(p) { if (p && p.fps > 0 && !Q.has("fps")) frameDt = 1 / p.fps; },
+  });
 
   const canvas = document.createElement("canvas");
   document.body.appendChild(canvas);
@@ -528,7 +535,6 @@
 
     const t0 = performance.now() / 1000;
     let last = t0, acc = 0;
-    const frameDt = 1 / FPS;
 
     function frame() {
       requestAnimationFrame(frame);
