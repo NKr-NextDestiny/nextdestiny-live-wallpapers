@@ -4,9 +4,21 @@
  "title": "NDE Leipzig",
  "type": "web",
  "tags": [
-  "Abstract",
   "Game"
  ],
  "contentrating": "Everyone",
- "description": "Next Destiny eSports \u2013 animiertes Live-Wallpaper (WebGL)."
+ "ratingsex": "none",
+ "ratingviolence": "none",
+ "visibility": "public",
+ "description": "Animated live wallpaper by Next Destiny eSports, rendered in real time (WebGL).\n\nThe arrows light up one after another, skyline windows twinkle, a warm rim light runs along the silhouette, with sun rays and dust. The eyes flash with a lens flare at random intervals. The image moves in depth with your mouse and drifts on its own when the mouse rests. It runs at the FPS limit you set in Wallpaper Engine.\n\nAnimiertes Live-Wallpaper von Next Destiny eSports, in Echtzeit gerendert (WebGL).\n\nDie Pfeile leuchten nacheinander auf, Skyline-Fenster funkeln, ein warmer Lichtsaum liegt auf der Silhouette, dazu Sonnenstrahlen und Staub. Die Augen blitzen in zufälligen Abständen mit einem Lens-Flare auf. Das Bild bewegt sich mit der Maus in die Tiefe und driftet von selbst, wenn die Maus stillsteht. Es läuft mit dem FPS-Limit, das in Wallpaper Engine eingestellt ist.",
+ "general": {
+  "properties": {
+   "schemecolor": {
+    "order": 0,
+    "text": "ui_browse_properties_scheme_color",
+    "type": "color",
+    "value": "0.85 0.46 0.1"
+   }
+  }
+ }
 }

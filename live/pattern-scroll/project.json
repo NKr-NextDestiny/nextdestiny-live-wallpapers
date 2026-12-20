@@ -4,9 +4,21 @@
  "title": "NDE Pattern Scroll",
  "type": "web",
  "tags": [
-  "Abstract",
   "Game"
  ],
  "contentrating": "Everyone",
- "description": "Next Destiny eSports \u2013 animiertes Live-Wallpaper (WebGL)."
+ "ratingsex": "none",
+ "ratingviolence": "none",
+ "visibility": "public",
+ "description": "Animated live wallpaper by Next Destiny eSports, rendered in real time (WebGL).\n\nThe outlined type in the background scrolls, row by row in opposite directions, cut from the original lettering. An orange wave of light runs across it and a light sweep runs across logo and type. The eyes flash with a lens flare at random intervals. The image moves in depth with your mouse and drifts on its own when the mouse rests. It runs at the FPS limit you set in Wallpaper Engine.\n\nAnimiertes Live-Wallpaper von Next Destiny eSports, in Echtzeit gerendert (WebGL).\n\nDie Hintergrundschrift läuft Zeile für Zeile gegenläufig durch, aus der echten Original-Typo. Eine orange Lichtwelle läuft darüber, ein Lichtstreifen über Logo und Schrift. Die Augen blitzen in zufälligen Abständen mit einem Lens-Flare auf. Das Bild bewegt sich mit der Maus in die Tiefe und driftet von selbst, wenn die Maus stillsteht. Es läuft mit dem FPS-Limit, das in Wallpaper Engine eingestellt ist.",
+ "general": {
+  "properties": {
+   "schemecolor": {
+    "order": 0,
+    "text": "ui_browse_properties_scheme_color",
+    "type": "color",
+    "value": "0.9 0.34 0.01"
+   }
+  }
+ }
 }
