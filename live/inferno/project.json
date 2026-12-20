@@ -4,9 +4,21 @@
  "title": "NDE Inferno",
  "type": "web",
  "tags": [
-  "Abstract",
   "Game"
  ],
  "contentrating": "Everyone",
- "description": "Next Destiny eSports \u2013 animiertes Live-Wallpaper (WebGL)."
+ "ratingsex": "none",
+ "ratingviolence": "none",
+ "visibility": "public",
+ "description": "Animated live wallpaper by Next Destiny eSports, rendered in real time (WebGL).\n\nHeat haze over the flames, flickering fire, rising embers with light trails, sparks, glowing bokeh and ash. The logo glow pulses and a light sweep runs across logo and type. The eyes flash with a lens flare at random intervals. The image moves in depth with your mouse and drifts on its own when the mouse rests. It runs at the FPS limit you set in Wallpaper Engine.\n\nAnimiertes Live-Wallpaper von Next Destiny eSports, in Echtzeit gerendert (WebGL).\n\nHitzeflimmern über den Flammen, flackerndes Feuer, aufsteigende Glut mit Leuchtspuren, Funken, Bokeh-Glut und Asche. Der Logo-Glow pulsiert, ein Lichtstreifen läuft über Logo und Schrift. Die Augen blitzen in zufälligen Abständen mit einem Lens-Flare auf. Das Bild bewegt sich mit der Maus in die Tiefe und driftet von selbst, wenn die Maus stillsteht. Es läuft mit dem FPS-Limit, das in Wallpaper Engine eingestellt ist.",
+ "general": {
+  "properties": {
+   "schemecolor": {
+    "order": 0,
+    "text": "ui_browse_properties_scheme_color",
+    "type": "color",
+    "value": "0.71 0.13 0"
+   }
+  }
+ }
 }

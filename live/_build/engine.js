@@ -54,8 +54,9 @@
 
   const BG_FS = `#version 300 es
   precision highp float;
-  uniform sampler2D uImg,uM1,uM2,uM3,uTile;
-  uniform vec4 uMq; uniform float uMqPhase[10]; uniform float uMqScale[10]; uniform float uMarquee,uMqSpeed,uMqGrey;
+  uniform sampler2D uImg,uM1,uM2,uM3,uTile,uImgBg;
+  uniform float uLayer;
+  uniform vec4 uMq; uniform float uMqPhase[10]; uniform float uMqScale[10]; uniform float uMqTop[10]; uniform float uMarquee,uMqSpeed,uMqGrey;
   uniform vec2 uRes,uImgRes,uPar,uEye0,uEye1,uRaySrc;
   uniform vec4 uLogo,uChevBox;
   uniform float uSharp,uTime,uZoom,uFade,uPulse,uFlare,uGlitchAmt,uSurge,uFlash;
@@ -69,17 +70,18 @@
     vec2 iu=(px-uRes*.5)/(uImgRes*s)+.5;
     return (iu-.5)/uZoom+.5;
   }
-  vec3 sampleImg(vec2 uv,float ca){
+  vec3 sampleTex(sampler2D img,vec2 uv,float ca){
     vec3 c;
-    if(ca>0.){vec2 d=(uv-.5)*ca;c=vec3(texture(uImg,uv+d).r,texture(uImg,uv).g,texture(uImg,uv-d).b);}
-    else c=texture(uImg,uv).rgb;
+    if(ca>0.){vec2 d=(uv-.5)*ca;c=vec3(texture(img,uv+d).r,texture(img,uv).g,texture(img,uv-d).b);}
+    else c=texture(img,uv).rgb;
     if(uSharp>0.){
       vec2 tx=1./uImgRes;
-      vec3 n=(texture(uImg,uv+vec2(tx.x,0.)).rgb+texture(uImg,uv-vec2(tx.x,0.)).rgb+texture(uImg,uv+vec2(0.,tx.y)).rgb+texture(uImg,uv-vec2(0.,tx.y)).rgb)*.25;
+      vec3 n=(texture(img,uv+vec2(tx.x,0.)).rgb+texture(img,uv-vec2(tx.x,0.)).rgb+texture(img,uv+vec2(0.,tx.y)).rgb+texture(img,uv-vec2(0.,tx.y)).rgb)*.25;
       c=clamp(c+(c-n)*uSharp,0.,1.);
     }
     return c;
   }
+  vec3 sampleImg(vec2 uv,float ca){return sampleTex(uImg,uv,ca);}
   void main(){
     vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);
     vec2 suv=px/uRes;
@@ -88,11 +90,16 @@
     float asp=uImgRes.x/uImgRes.y;
 
     // --- depth parallax
+    // default: one image, warped by the depth mask. Layer mode: the logo is a rigid front layer (alpha in M3.b)
+    // over uImgBg (logo painted out), so it moves without stretching anything around it.
     float dep=texture(uM3,iu).g;
+    vec2 iuF=iu+uPar*(.35+uDepth);
     iu+=uPar*(.35+dep*uDepth);
+    if(uLayer>0.) iu=iuF-uPar*uDepth;
 
     // --- glitch slices
     float gA=uGlitchAmt;
+    vec2 iuG=iu;
     if(gA>0.){
       float row=floor(iu.y*mix(18.,60.,hash1(floor(t*9.))));
       float r=hash(vec2(row,floor(t*24.)));
@@ -100,6 +107,7 @@
       float blk=hash(floor(iu*vec2(14.,9.))+floor(t*17.));
       if(blk<.06*gA) iu+=vec2(.02,-.01)*gA;
     }
+    iuF+=iu-iuG;  // the front layer glitches along
 
     // --- heat haze (rises above fire)
     if(uHeat>0.){
@@ -114,7 +122,18 @@
     vec4 m2=texture(uM2,iu);
     vec4 m3=texture(uM3,iu);
     float ca=uCA*gA*.012;
-    vec3 col=sampleImg(iu,ca);
+    vec3 col;
+    vec2 iuE=iu;  // where the logo's own effects (eyes, flare) are looked up
+    if(uLayer>0.){
+      vec4 f3=texture(uM3,iuF);
+      float fa=f3.b;
+      col=mix(sampleTex(uImgBg,iu,ca),sampleImg(iuF,ca),fa);
+      m1=texture(uM1,iuF);                                  // halo + eyes follow the logo
+      m2*=1.-fa;                                            // background effects stay behind it
+      m3=vec4(max(m3.r*(1.-m3.b),f3.r*fa),m3.g,fa,1.);      // sweep: title from the back, logo from the front;
+                                                            // G: what covers scrolling type (back layer)
+      iuE=iuF;
+    } else col=sampleImg(iu,ca);
     vec3 base=col;
     float lum=dot(base,vec3(.2126,.7152,.0722));
 
@@ -146,20 +165,26 @@
     // --- marquee: scrolling outlined type rows (alternating direction)
     float pv=m2.r;
     if(uMarquee>0.){
+      // screen-space gradients taken here, in uniform control flow: inside the per-row branch below they
+      // would be undefined at row edges, and the mip-mapped tile would pick wrong (blurry) levels there
+      vec2 gx=dFdx(iu),gy=dFdy(iu);
       float k=floor((iu.y-uMq.x)/uMq.y+.5);
       int idx=int(k)+1;
       pv=0.;
       if(idx>=0&&idx<10){
-        float ly=(iu.y-(uMq.x+k*uMq.y))/uMq.z+.5;
+        float ly=(iu.y-uMqTop[idx])/uMq.z;  // rows on whole pixels, where the original rows were
         if(ly>0.&&ly<1.){
           float dir=mod(k,2.)==0.?1.:-1.;
           float st=t<3.?t*t/6.:t-1.5;
           float x=iu.x/uMq.w*uMqScale[idx]+uMqPhase[idx]+dir*st*uMqSpeed;
-          pv=texture(uTile,vec2(x,ly)).r;
+          vec2 tg=vec2(uMqScale[idx]/uMq.w,1./uMq.z);
+          pv=textureGrad(uTile,vec2(x,ly),gx*tg,gy*tg).r;
         }
       }
       float bmx=max(base.r,max(base.g,base.b));
-      float occ=(1.-smoothstep(.02,.06,bmx))*(1.-smoothstep(.05,.6,m3.r))*(1.-smoothstep(.02,.35,m1.g));
+      // hidden where the picture is not black, right behind the logo, and (layer mode) behind
+      // everything that sits in front of the type: the logo's echo, the title, the brush strokes
+      float occ=(1.-smoothstep(.02,.06,bmx))*(1.-smoothstep(.05,.6,m3.r))*(1.-uLayer*m3.g);
       pv*=occ;
       col+=vec3(1.)*pv*uMqGrey*uMarquee;
     }
@@ -256,7 +281,7 @@
       for(int i=0;i<2;i++){
         vec2 e=i==0?uEye0:uEye1;
         if(e.x<0.) continue;
-        vec2 d=(iu-e)*vec2(asp,1.)*1080.;
+        vec2 d=(iuE-e)*vec2(asp,1.)*1080.;
         float ball=exp(-length(d)*.045);
         float halo=exp(-length(d)*.012);
         float streak=exp(-abs(d.y)*.42)*exp(-abs(d.x)*.0035);
@@ -480,13 +505,14 @@
 
   // ------------------------------------------------------------------ setup
   let tileReady = false;
-  Promise.all([loadImg(A.image), loadImg(A.mask1), loadImg(A.mask2), loadImg(A.mask3)]).then(([img, m1, m2, m3]) => {
+  Promise.all([loadImg(A.image), loadImg(A.mask1), loadImg(A.mask2), loadImg(A.mask3), A.imageBg ? loadImg(A.imageBg) : null]).then(([img, m1, m2, m3, imgBg]) => {
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     tex(img, 0); tex(m1, 1); tex(m2, 2); tex(m3, 3);
+    if (imgBg) tex(imgBg, 5);
     if (A.tile) loadImg(A.tile).then((ti) => {
       tex(ti, 4); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); tileReady = true;
+      tileReady = true;  // keeps tex()'s mip-mapping: the 2x tile is minified, smooth while it moves
     });
     const sys = makeSystem(C.particles || [], pixels(m1), pixels(m2));
 
@@ -565,11 +591,13 @@
       gl.useProgram(BG.p);
       const u = BG.u;
       gl.uniform1i(u.uImg, 0); gl.uniform1i(u.uM1, 1); gl.uniform1i(u.uM2, 2); gl.uniform1i(u.uM3, 3); gl.uniform1i(u.uTile, 4);
+      gl.uniform1i(u.uImgBg, 5); gl.uniform1f(u.uLayer, imgBg ? 1 : 0);
       const MQ = meta.marquee;
       if (MQ && u.uMarquee) {
         gl.uniform1f(u.uMarquee, tileReady ? (fx.marquee ?? 1) : 0);
         gl.uniform4f(u.uMq, MQ.y0, MQ.sp, MQ.th, MQ.period);
         gl.uniform1fv(u["uMqPhase[0]"], MQ.phases); gl.uniform1fv(u["uMqScale[0]"], MQ.scales || MQ.phases.map(() => 1));
+        gl.uniform1fv(u["uMqTop[0]"], MQ.tops || MQ.phases.map((_, i) => MQ.y0 + (i - 1) * MQ.sp - MQ.th / 2));
         gl.uniform1f(u.uMqSpeed, fx.mqSpeed ?? 0.045); gl.uniform1f(u.uMqGrey, fx.mqGrey ?? 0.2);
       } else if (u.uMarquee) gl.uniform1f(u.uMarquee, 0);
       gl.uniform2f(u.uRes, W, H); gl.uniform2f(u.uImgRes, meta.w, meta.h); gl.uniform2f(u.uPar, parX, parY);

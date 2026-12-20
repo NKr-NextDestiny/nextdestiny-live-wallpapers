@@ -40,13 +40,13 @@ WALLS = {
                      particles=[dict(type="ember", count=150, spawn="bottom", vy=[-0.06, -0.2]), dict(type="dust", count=60)],
                      glitchEvery=[3.5, 7]),
     "pattern": dict(title="NDE Pattern", src="wallpaper_nde.png",
-                    fx=dict(pattern=0.55, patCol=[1, 0.42, 0.08], orange=0.8, whiteBrush=0.6, glow=0.8, glowCol=[1, 0.32, 0.04], eyes=1.0,
+                    fx=dict(pattern=0.55, patCol=[1, 0.42, 0.08], orange=0.8, whiteBrush=0.0, glow=0.5, glowCol=[1, 0.32, 0.04], eyes=0.75,
                             sweep=1.0, sweepPeriod=8, sweepCol=[1, 0.8, 0.5], ca=0.6, depth=1.8),
                     particles=[dict(type="ember", count=170, spawn="rect", rect=[0, 0.9, 1, 1.04]), dict(type="bokeh", count=10, spawn="everywhere"),
                                dict(type="dust", count=50)],
                     flareEvery=[6, 11], glitchEvery=[12, 20]),
     "pattern-scroll": dict(title="NDE Pattern Scroll", src="wallpaper_nde.png",
-                    fx=dict(marquee=1.0, mqSpeed=0.045, mqGrey=0.3, pattern=0.55, patCol=[1, 0.42, 0.08], orange=0.8, whiteBrush=0.6, glow=0.0, glowCol=[1, 0.32, 0.04], eyes=1.0,
+                    fx=dict(marquee=1.0, mqSpeed=0.045, mqGrey=0.231, pattern=0.55, patCol=[1, 0.42, 0.08], orange=0.8, whiteBrush=0.0, glow=0.0, glowCol=[1, 0.32, 0.04], eyes=0.75,
                             sweep=1.0, sweepPeriod=8, sweepCol=[1, 0.8, 0.5], ca=0.6, depth=1.8),
                     particles=[dict(type="ember", count=170, spawn="rect", rect=[0, 0.9, 1, 1.04]), dict(type="bokeh", count=10, spawn="everywhere"),
                                dict(type="dust", count=50)],
@@ -58,6 +58,52 @@ WALLS = {
                     particles=[dict(type="dust", count=150, color=[1, 0.82, 0.55]), dict(type="mote", count=20, color=[1, 0.8, 0.5])],
                     flareEvery=[7, 12]),
 }
+
+# Steam Workshop text (Wallpaper Engine reads it from project.json): what moves, English + German
+FIRE_EN = ("Heat haze over the flames, flickering fire, rising embers with light trails, sparks, glowing bokeh and ash. "
+           "The logo glow pulses and a light sweep runs across logo and type.")
+FIRE_DE = ("Hitzeflimmern über den Flammen, flackerndes Feuer, aufsteigende Glut mit Leuchtspuren, Funken, Bokeh-Glut und Asche. "
+           "Der Logo-Glow pulsiert, ein Lichtstreifen läuft über Logo und Schrift.")
+DESC = {
+    "inferno": (FIRE_EN, FIRE_DE),
+    "inferno-x": (FIRE_EN, FIRE_DE),
+    "bloodfire": ("Blood-red fire: heat haze, flickering flames, embers, sparks and ash. "
+                  "The logo glow pulses and a light sweep runs across logo and type.",
+                  "Feuer in Blutrot: Hitzeflimmern, flackernde Flammen, Glut, Funken und Asche. "
+                  "Der Logo-Glow pulsiert, ein Lichtstreifen läuft über Logo und Schrift."),
+    "torn": ("Old film look with grain, scratches and flicker, a silver light sweep, glitch bursts and dust.",
+             "Alter Film mit Körnung, Kratzern und Flackern, silberner Lichtstreifen, Glitch-Bursts und Staub."),
+    "shadow": ("Moving god rays, drifting fog, dust that only shows inside the light beam, and orange eyes glowing out of the dark.",
+               "Bewegte God Rays, ziehender Nebel, Staub nur im Lichtkegel und orange glühende Augen aus dem Dunkeln."),
+    "velocity": ("Shimmering, flowing arcs of light, scan bars, glitches and sparks rising from the orange glow.",
+                 "Schimmernde, fließende Lichtbögen, Scanbalken, Glitches und Funken aus dem orangen Glühen."),
+    "pattern": ("An orange wave of light runs across the outlined type in the background. The logo glows and a light sweep runs across logo and type.",
+                "Eine orange Lichtwelle läuft über die Hintergrundschrift. Das Logo glüht, ein Lichtstreifen läuft über Logo und Schrift."),
+    "pattern-scroll": ("The outlined type in the background scrolls, row by row in opposite directions, cut from the original lettering. "
+                       "An orange wave of light runs across it and a light sweep runs across logo and type.",
+                       "Die Hintergrundschrift läuft Zeile für Zeile gegenläufig durch, aus der echten Original-Typo. "
+                       "Eine orange Lichtwelle läuft darüber, ein Lichtstreifen über Logo und Schrift."),
+    "leipzig": ("The arrows light up one after another, skyline windows twinkle, a warm rim light runs along the silhouette, with sun rays and dust.",
+                "Die Pfeile leuchten nacheinander auf, Skyline-Fenster funkeln, ein warmer Lichtsaum liegt auf der Silhouette, dazu Sonnenstrahlen und Staub."),
+}
+# Wallpaper Engine scheme colour (e.g. for the Windows accent colour): the wallpaper's dominant accent, "r g b" in 0..1
+SCHEME = {"inferno": "0.71 0.13 0", "inferno-x": "0.71 0.13 0", "bloodfire": "0.7 0.08 0", "torn": "0.6 0.6 0.6",
+          "shadow": "1 0.38 0.06", "velocity": "1 0.41 0.01", "pattern": "0.9 0.34 0.01", "pattern-scroll": "0.9 0.34 0.01",
+          "leipzig": "0.85 0.46 0.1"}
+
+
+def description(key, w):
+    en, de = DESC[key]
+    eyes = w["fx"].get("eyes", 0) > 0
+    return (f"Animated live wallpaper by Next Destiny eSports, rendered in real time (WebGL).\n\n{en}"
+            + (" The eyes flash with a lens flare at random intervals." if eyes else "")
+            + " The image moves in depth with your mouse and drifts on its own when the mouse rests."
+            " It runs at the FPS limit you set in Wallpaper Engine.\n\n"
+            f"Animiertes Live-Wallpaper von Next Destiny eSports, in Echtzeit gerendert (WebGL).\n\n{de}"
+            + (" Die Augen blitzen in zufälligen Abständen mit einem Lens-Flare auf." if eyes else "")
+            + " Das Bild bewegt sich mit der Maus in die Tiefe und driftet von selbst, wenn die Maus stillsteht."
+            " Es läuft mit dem FPS-Limit, das in Wallpaper Engine eingestellt ist.")
+
 
 HTML = """<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>{title}</title>
@@ -74,16 +120,21 @@ for key, w in WALLS.items():
     d = os.path.join(OUT, key)
     os.makedirs(d, exist_ok=True)
     cfg = {k: v for k, v in w.items() if k not in ("title", "src")}
-    with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+    with open(os.path.join(d, "index.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(HTML.format(title=w["title"], config=json.dumps(cfg)))
     shutil.copy(os.path.join(HERE, "engine.js"), os.path.join(d, "engine.js"))
     im = Image.open(os.path.join(ROOT, w["src"])).convert("RGB")
     im.thumbnail((640, 360)); im.save(os.path.join(d, "preview.jpg"), quality=85)
-    with open(os.path.join(d, "project.json"), "w") as f:  # Wallpaper Engine
+    with open(os.path.join(d, "project.json"), "w", encoding="utf-8", newline="\n") as f:  # Wallpaper Engine, prefills its Workshop dialog
         json.dump({"file": "index.html", "preview": "preview.gif" if os.path.exists(os.path.join(d, "preview.gif")) else "preview.jpg",
-                   "title": w["title"], "type": "web", "tags": ["Abstract", "Game"], "contentrating": "Everyone",
-                   "description": "Next Destiny eSports – animiertes Live-Wallpaper (WebGL)."}, f, indent=1)
-    with open(os.path.join(d, "LivelyInfo.json"), "w") as f:  # Lively Wallpaper
+                   "title": w["title"], "type": "web", "tags": ["Game"],  # Workshop genre (one)
+                   "contentrating": "Everyone", "ratingsex": "none", "ratingviolence": "none",  # the age rating questions
+                   "visibility": "public",
+                   "description": description(key, w),
+                   "general": {"properties": {"schemecolor": {"order": 0, "text": "ui_browse_properties_scheme_color",
+                                                              "type": "color", "value": SCHEME[key]}}}},
+                  f, indent=1, ensure_ascii=False)
+    with open(os.path.join(d, "LivelyInfo.json"), "w", newline="\n") as f:  # Lively Wallpaper
         json.dump({"AppVersion": "2.0.0.0", "Title": w["title"], "Thumbnail": "preview.jpg", "Preview": "preview.gif" if os.path.exists(os.path.join(d, "preview.gif")) else None,
                    "Desc": "Next Destiny eSports live wallpaper", "Author": "Next Destiny", "License": None, "Contact": None,
                    "Type": 1, "FileName": "index.html", "Arguments": None, "IsAbsolutePath": False}, f, indent=1)
