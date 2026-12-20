@@ -42,9 +42,11 @@ Klick auf ein Wallpaper öffnet die große Vorschau (`showcase.gif`). Das 1080p-
 
 ### Wallpaper Engine
 1. **Wallpaper Editor → Create Wallpaper** und die `index.html` des gewünschten Ordners wählen.
-2. Speichern, fertig. Fürs Teilen: **File → Share Wallpaper on Workshop**, als Vorschau die `preview.gif` aus dem Ordner nehmen.
+2. Speichern, fertig.
 
-Damit der Parallax-Effekt auf die Maus reagiert, muss in Wallpaper Engine die Mauseingabe für Wallpaper aktiviert sein.
+**Im Steam Workshop veröffentlichen:** Nicht die Ordner aus `live/` nehmen, deren `preview.gif` ist größer als die 1 MB, die Steam erlaubt. Stattdessen `python live/_build/workshop.py` ausführen. Das legt unter `workshop/<wallpaper>/` schlanke Upload-Ordner an (ohne `showcase.*`), mit quadratischer `preview.gif` unter 1 MB. Daraus wie oben ein Wallpaper anlegen, dann **Workshop → Share Wallpaper on Workshop**.
+
+Damit der Parallax-Effekt auf die Maus reagiert, muss in Wallpaper Engine die Mauseingabe für Wallpaper aktiviert sein. Die Bildrate richtet sich nach dem FPS-Limit aus den Einstellungen von Wallpaper Engine.
 
 ### Im Browser ansehen
 [`live/index.html`](live/index.html) öffnen: Galerie mit allen Wallpapern. `F` schaltet Vollbild, `H` blendet die Leiste aus, `←`/`→` wechselt.
@@ -75,6 +77,7 @@ python masks.py          # Masken + eingebettete Assets aus source/*.png berechn
 python build.py          # Wallpaper-Ordner zusammenbauen (Effekt-Einstellungen stehen hier)
 node capture.mjs inferno # Bildgenaue Aufnahme (headless Chrome)
 python makegif.py inferno # showcase.gif, preview.gif, showcase.mp4
+python workshop.py       # Upload-Ordner für den Steam Workshop unter workshop/
 ```
 
 Die Effektstärken pro Wallpaper stehen in `live/_build/build.py` (`WALLS`).

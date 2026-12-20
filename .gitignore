@@ -3,6 +3,7 @@ live/_build/debug/
 live/_build/shots/
 live/_build/frames/
 live/_build/*.log
+workshop/
 __pycache__/
 *.pyc
 .DS_Store
