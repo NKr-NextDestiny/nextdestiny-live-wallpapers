@@ -2,6 +2,33 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.2.0] – 2026-12-20
+
+Pattern und Pattern Scroll überarbeitet, Workshop-Angaben vorausgefüllt.
+
+### Neu
+- **Workshop-Angaben in der `project.json`**: Beschreibung (Englisch und Deutsch, mit den Effekten des jeweiligen Wallpapers), Genre „Game“, Altersfreigabe „Everyone“, Sichtbarkeit „public“ und ein Farbschema aus der Akzentfarbe des Bildes. Wallpaper Engine füllt damit den Dialog zum Teilen im Workshop vor.
+- **Ebenen-Modus** in der Engine: Das Logo liegt als starre Ebene über einem Hintergrund, aus dem es herausgerechnet ist. Genutzt von Pattern und Pattern Scroll.
+- `live/_build/fonts/`: Montserrat (SIL Open Font License, Lizenz liegt bei) für die Laufschrift.
+
+### Behoben
+- **Pattern / Pattern Scroll, Eule**: Die Logo-Maske erfasste auch die dunkle Hintergrund-Eule und gefüllte Buchstaben der Hintergrundschrift. Das gab Buchstaben-Löcher im Glow, halb beleuchtete Wörter und eine ausgefranste Kante. Jetzt umfasst die Maske genau die Eule samt Rand.
+- **Pattern / Pattern Scroll, Parallax**: Die Eule wurde beim Maus-Parallax gedehnt und verbog die Schrift daneben. Jetzt verschiebt sie sich starr als eigene Ebene.
+- **Pattern / Pattern Scroll, Flügel**: Das Rauschen des orangen Pinselstrichs lag auch auf den Flügeln und machte sie fleckig.
+- **Pattern / Pattern Scroll, unterer Bildrand**:
+  - Der Effekt auf dem weißen Rasterpinsel hellte ihn mit wanderndem Rauschen auf. Dabei liefen die Rasterpunkte zu, und es entstanden verwaschene, wandernde Flecken. Der Effekt ist jetzt aus, die Punkte bleiben wie im Original.
+  - Die Lichtwelle brach bei der untersten Schriftzeile an einer geraden Linie ab und ließ die Rasterpunkte mitleuchten. Jetzt läuft sie vor den Pinselstrichen weich aus.
+- **Pattern Scroll, Laufschrift**:
+  - Gestochen scharf: Die Schrift wird jetzt aus dem Font gezeichnet statt aus dem Bild ausgeschnitten, als Montserrat-Kontur, 1 px breit, im Originalgrau #3B3B3B. Größe, Strichstärke und die Position jedes Buchstabens sind auf die Originalzeile gefittet. Die Kachel liegt in 4-facher Auflösung mit Mipmaps vor, und jede Zeile sitzt auf ganzen Pixeln wie im Original. Bisher war sie hart abgeschnitten, um Bruchteile eines Pixels versetzt und zu hell.
+  - Die eingebrannte Schrift wird über die volle Bildhöhe entfernt. Bisher blieben die oberste und die unterste Zeile stehen, und die Laufschrift lief doppelt darüber.
+  - Keine Schrift mehr in der Eule: Die dunkle Eule hinter dem Logo ist eine vergrößerte (×1,48), abgedunkelte Kopie des Logos. Sie wird jetzt exakt daraus nachgebaut, ohne die Schriftreste, die vorher darauf stehen blieben. Die Laufschrift läuft hinter ihr, dem Titel und den Pinselstrichen entlang.
+  - Die dunkle Kontur der Eule bleibt erhalten, statt mit der Schrift herausgerechnet zu werden.
+- **Pattern / Pattern Scroll, hinter dem Logo**: Wenn sich das Logo beim Parallax verschiebt, kommt dahinter jetzt die nachgebaute Eule zum Vorschein statt einer verschmierten Füllung.
+- Pattern: Glow etwas schwächer. Pattern / Pattern Scroll: Dauerleuchten der Augen schwächer, vorher ein grauer Schleier.
+
+### Geändert
+- Build-Skripte schreiben LF-Zeilenenden, wie `.gitattributes` es vorgibt.
+
 ## [1.1.0] – 2026-12-20
 
 Bereit für den Steam Workshop.

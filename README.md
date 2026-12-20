@@ -28,8 +28,8 @@ Klick auf ein Wallpaper öffnet die große Vorschau (`showcase.gif`). Das 1080p-
 | **Torn** | Alter Film mit Körnung, Kratzern und Flackern, silberner Lichtstreifen, Glitch-Bursts, Staub |
 | **Shadow** | Bewegte God Rays, ziehender Nebel, Staub nur im Lichtkegel, orange glühende Augen aus dem Dunkeln |
 | **Velocity** | Schimmernde, fließende Lichtbögen, Scanbalken, Glitches, Funken aus dem orangen Glühen |
-| **Pattern** | Orange Lichtwelle über der Hintergrundschrift |
-| **Pattern Scroll** | Wie Pattern, dazu läuft die Hintergrundschrift gegenläufig durch (aus der echten Original-Typo) |
+| **Pattern** | Orange Lichtwelle über der Hintergrundschrift, die Eule liegt als eigene Ebene vorne |
+| **Pattern Scroll** | Wie Pattern, dazu läuft die Hintergrundschrift Zeile für Zeile gegenläufig durch (aus der echten Original-Typo), hinter Eule, Titel und Pinselstrichen |
 | **Leipzig** | Pfeile leuchten nacheinander auf, Skyline-Fenster funkeln, warmer Lichtsaum, Sonnenstrahlen, Staub |
 
 Überall gilt: Die Augen blitzen in zufälligen Abständen mit einem Lens-Flare auf, und das Bild bewegt sich mit der Maus in die Tiefe. Steht die Maus still, driftet es von selbst.
@@ -44,7 +44,7 @@ Klick auf ein Wallpaper öffnet die große Vorschau (`showcase.gif`). Das 1080p-
 1. **Wallpaper Editor → Create Wallpaper** und die `index.html` des gewünschten Ordners wählen.
 2. Speichern, fertig.
 
-**Im Steam Workshop veröffentlichen:** Nicht die Ordner aus `live/` nehmen, deren `preview.gif` ist größer als die 1 MB, die Steam erlaubt. Stattdessen `python live/_build/workshop.py` ausführen. Das legt unter `workshop/<wallpaper>/` schlanke Upload-Ordner an (ohne `showcase.*`), mit quadratischer `preview.gif` unter 1 MB. Daraus wie oben ein Wallpaper anlegen, dann **Workshop → Share Wallpaper on Workshop**.
+**Im Steam Workshop veröffentlichen:** Nicht die Ordner aus `live/` nehmen, deren `preview.gif` ist größer als die 1 MB, die Steam erlaubt. Stattdessen `python live/_build/workshop.py` ausführen. Das legt unter `workshop/<wallpaper>/` schlanke Upload-Ordner an (ohne `showcase.*`), mit quadratischer `preview.gif` unter 1 MB. Daraus wie oben ein Wallpaper anlegen, dann **Workshop → Share Wallpaper on Workshop**. Titel, Beschreibung (Englisch und Deutsch), Genre, Altersfreigabe, Sichtbarkeit (öffentlich) und Farbschema stehen schon in der `project.json` und sind im Dialog vorausgefüllt.
 
 Damit der Parallax-Effekt auf die Maus reagiert, muss in Wallpaper Engine die Mauseingabe für Wallpaper aktiviert sein. Die Bildrate richtet sich nach dem FPS-Limit aus den Einstellungen von Wallpaper Engine.
 
@@ -102,7 +102,8 @@ live/
 
 - **Ein Fullscreen-Shader** setzt alle Bildeffekte zusammen, gesteuert über vorab berechnete Masken (Feuer, Logo-Halo, Augen, Logo/Schrift, Tiefe, Zusatzkanäle).
 - **Partikel** werden auf der CPU simuliert und GPU-instanziert gezeichnet, mit additivem Blending und Bewegungsstreckung. Glut startet dort, wo im Bild tatsächlich Feuer ist.
-- **Laufschrift**: Eine nahtlos kachelbare Zeile wird aus dem Originalbild geschnitten. Jede Zeile hat ihren eigenen Versatz und ihre eigene Skalierung, und der eingebrannte Text wird per Top-Hat-Filter herausgerechnet.
+- **Ebenen-Modus** (Pattern, Pattern Scroll): Das Logo wird freigestellt und liegt als starre Ebene über einem Hintergrund, aus dem es herausgerechnet ist (Inpainting per normalisierter Faltung). Beim Parallax verschiebt es sich als Ganzes, statt sich zu verzerren.
+- **Laufschrift**: Die Zeile „NEXT DESTINY“ wird aus Montserrat neu gezeichnet (1-px-Kontur im Originalgrau). Größe, Strichstärke und jeder Buchstabe sind auf die Originalzeile gefittet. Die Kachel liegt in 4-facher Auflösung mit Mipmaps vor. Jede Zeile hat ihren eigenen Versatz und ihre eigene Skalierung wie im Original. Die eingebrannte Schrift wird über die volle Bildhöhe herausgerechnet, die dunkle Eule hinter dem Logo wird als vergrößerte Kopie des Logos exakt nachgebaut.
 - Alle Assets sind als Data-URLs eingebettet, damit WebGL auch über `file://` laden darf.
 
 ## Rechte
