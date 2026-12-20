@@ -2,6 +2,19 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.1.0] – 2026-12-20
+
+Bereit für den Steam Workshop.
+
+### Neu
+- **FPS-Limit aus Wallpaper Engine**: Die Engine übernimmt die Bildrate, die in Wallpaper Engine unter Einstellungen → Leistung gesetzt ist. Bisher lief sie dort immer mit bis zu 60 fps. Ein `?fps=` in der URL hat weiter Vorrang.
+- **Workshop-Upload-Ordner** (`live/_build/workshop.py`): legt unter `workshop/<wallpaper>/` schlanke Ordner für den Upload an. Darin liegt nur, was das Wallpaper braucht, ohne `showcase.*` (1,3–2,4 MB statt bis zu 28 MB).
+  - Neue quadratische `preview.gif` (256×256) aus der `showcase.mp4`, automatisch unter 1 MB, dem Limit von Steam für Workshop-Vorschauen.
+  - Bildausschnitt pro Wallpaper: Bei Bloodfire und Leipzig passt der Schriftzug vollständig ins Quadrat, bei Velocity sitzt der Ausschnitt rechts beim Logo.
+
+### Geändert
+- README: Anleitung zum Veröffentlichen im Workshop. Die `preview.gif` aus `live/` ist dafür zu groß.
+
 ## [1.0.0] – 2026-12-13
 
 Erste Veröffentlichung.
