@@ -2,6 +2,20 @@
 
 Alle nennenswerten Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
 
+## [1.2.1] – 2026-12-21
+
+Leipzig: Skyline und Vögel sauber.
+
+### Behoben
+- **Leipzig, Skyline und Vögel**: Die Tiefenkarte hing an einem schmalen Saum entlang der Silhouette. Beim Maus-Parallax verzerrte sie die Kanten, dehnte Vögel, Antennen und Brückenbögen und zog Treppenstufen in die Konturen. Jetzt ist die Skyline samt Vögeln eine starre Ebene über einem Hintergrund, aus dem sie herausgerechnet ist (wie bei Pattern). Die weiche Kante wird gegen den Hintergrund entmischt, und auch die feinen, nie ganz dunklen Linien (Brückenfachwerk, Umriss-Hochhaus) gehören zur Ebene. Im Stand gleicht das Bild dem Original.
+- **Leipzig, Fenster**: Die Fenster-Maske griff Kantenpixel von Vögeln, Brücke und Hochhaus-Umriss ab, und das Funkeln lief in 4-px-Blöcken. Das gab pixeliges Geglitzer auf Vögeln und Brücke. Jetzt funkeln nur echte, geschlossene Fensteröffnungen, jedes Fenster als Ganzes und weich.
+- **Leipzig, Lichtsaum**: Der Saum liegt nur noch an der Stadt, nicht mehr als Ring um die Vögel. Er bewegt sich mit der Skyline mit.
+- Leipzig: Nachschärfen aus. Es ließ die Kanten der Silhouette ausfransen.
+
+### Geändert
+- Leipzig: Vorschauen (`showcase.gif`, `showcase.mp4`, `preview.gif`) und Workshop-Ordner komplett neu gerendert.
+- Engine: neuer Ebenen-Modus `front: "skyline"`. Fenster und Lichtsaum liegen auf der vorderen Ebene, die Augen bleiben hinten. Die anderen Wallpaper sind unverändert.
+
 ## [1.2.0] – 2026-12-20
 
 Pattern und Pattern Scroll überarbeitet, Workshop-Angaben vorausgefüllt.

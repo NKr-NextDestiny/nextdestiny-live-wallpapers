@@ -55,7 +55,7 @@
   const BG_FS = `#version 300 es
   precision highp float;
   uniform sampler2D uImg,uM1,uM2,uM3,uTile,uImgBg;
-  uniform float uLayer;
+  uniform float uLayer,uFrontSky;
   uniform vec4 uMq; uniform float uMqPhase[10]; uniform float uMqScale[10]; uniform float uMqTop[10]; uniform float uMarquee,uMqSpeed,uMqGrey;
   uniform vec2 uRes,uImgRes,uPar,uEye0,uEye1,uRaySrc;
   uniform vec4 uLogo,uChevBox;
@@ -128,11 +128,18 @@
       vec4 f3=texture(uM3,iuF);
       float fa=f3.b;
       col=mix(sampleTex(uImgBg,iu,ca),sampleImg(iuF,ca),fa);
-      m1=texture(uM1,iuF);                                  // halo + eyes follow the logo
-      m2*=1.-fa;                                            // background effects stay behind it
-      m3=vec4(max(m3.r*(1.-m3.b),f3.r*fa),m3.g,fa,1.);      // sweep: title from the back, logo from the front;
-                                                            // G: what covers scrolling type (back layer)
-      iuE=iuF;
+      if(uFrontSky>0.){
+        // front = skyline: windows (G) and rim light (B) ride on it, eyes + halo stay in the back owl
+        vec4 m2f=texture(uM2,iuF);
+        m2=vec4(m2.r*(1.-fa),m2f.g,m2f.b,1.);
+        m3=vec4(m3.r*(1.-fa),m3.g,fa,1.);
+      } else {
+        m1=texture(uM1,iuF);                                  // halo + eyes follow the logo
+        m2*=1.-fa;                                            // background effects stay behind it
+        m3=vec4(max(m3.r*(1.-m3.b),f3.r*fa),m3.g,fa,1.);      // sweep: title from the back, logo from the front;
+                                                              // G: what covers scrolling type (back layer)
+        iuE=iuF;
+      }
     } else col=sampleImg(iu,ca);
     vec3 base=col;
     float lum=dot(base,vec3(.2126,.7152,.0722));
@@ -218,12 +225,12 @@
     }
     // --- skyline windows
     if(uWin>0.){
-      vec2 cell=floor(iu*vec2(480.,270.));
-      float h=hash(cell);
-      float tw=smoothstep(-.2,.6,sin(t*(.25+h*1.4)+h*60.));
-      float blink=step(.985,hash(cell+floor(t*2.)));
-      col+=vec3(1.,.78,.4)*m2.g*uWin*(tw*1.1+blink*1.5);
-      col*=1.-m2.g*uWin*(1.-tw)*.5;
+      // smooth field, coarser than a window: every window flickers as a whole, no pixel blocks
+      vec2 wu=uLayer>0.&&uFrontSky>0.?iuF:iu;
+      float tw=smoothstep(-.35,.55,snoise(vec3(wu*vec2(70.*asp,70.),t*.35)));
+      float bl=smoothstep(.72,.95,snoise(vec3(wu*vec2(38.*asp,38.)+19.,t*.9)));
+      col+=vec3(1.,.78,.4)*m2.g*uWin*(tw*.9+bl*1.2);
+      col*=1.-m2.g*uWin*(1.-tw)*.35;
     }
     if(uRim>0.){
       float s=.55+.45*sin(t*.6+iu.x*7.);
@@ -592,6 +599,7 @@
       const u = BG.u;
       gl.uniform1i(u.uImg, 0); gl.uniform1i(u.uM1, 1); gl.uniform1i(u.uM2, 2); gl.uniform1i(u.uM3, 3); gl.uniform1i(u.uTile, 4);
       gl.uniform1i(u.uImgBg, 5); gl.uniform1f(u.uLayer, imgBg ? 1 : 0);
+      if (u.uFrontSky) gl.uniform1f(u.uFrontSky, C.front === "skyline" ? 1 : 0);
       const MQ = meta.marquee;
       if (MQ && u.uMarquee) {
         gl.uniform1f(u.uMarquee, tileReady ? (fx.marquee ?? 1) : 0);

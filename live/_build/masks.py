@@ -222,7 +222,7 @@ def save_debug(key, m1, m2):
 
 # ---------------------------------------------------------------------------
 def build(key, file, logo_rect, text_rects=(), eye_thr=0.8, fire=None, aux=None, eye_rect=None, eye_sat=0.35, logo_mode="auto", depth_from=None, text_mode="auto",
-          layer=False):
+          layer=False, front=None):
     im, a = load(file)
     H, W = a.shape[:2]
     mx, s, lum = hsv(a)
@@ -271,9 +271,14 @@ def build(key, file, logo_rect, text_rects=(), eye_thr=0.8, fire=None, aux=None,
     depth = np.clip(depth * 1.3, 0, 1)
 
     z = np.zeros((H, W))
-    front = blur(logo, 1.0) if layer else z  # anti-aliased alpha of the rigid front layer
+    front_a = blur(logo, 1.0) if layer and front is None else z  # anti-aliased alpha of the rigid front layer
+    meta_front = None
     ghost = None
-    if layer:
+    if front is not None:  # rigid front layer given by a function (Leipzig skyline), not by the logo
+        fal, fimg, _, _, fbg = front(a)
+        meta_front = (fal, fimg, fbg)
+        front_a = fal
+    if layer and front is None:
         # layer mode needs no depth map; G holds what sits in front of scrolling type instead:
         # the logo, the dim owl behind it, the title box and the brush strokes
         title_box = ndi.binary_fill_holes(ndi.binary_dilation(text, iterations=4))
@@ -286,7 +291,7 @@ def build(key, file, logo_rect, text_rects=(), eye_thr=0.8, fire=None, aux=None,
         depth = blur(ndi.binary_dilation(ndi.binary_fill_holes(occ), iterations=2), 2)
     m1 = to_rgba(energy, halo, eyes_soft, z + 1)
     m2 = to_rgba(aux1, aux2, aux3, z + 1)
-    m3 = to_rgba(sweep, depth, front, z + 1)
+    m3 = to_rgba(sweep, depth, front_a, z + 1)
     save_debug(key, m1, m2)
 
     lb = ndi.find_objects(logo.astype(int))
@@ -298,6 +303,7 @@ def build(key, file, logo_rect, text_rects=(), eye_thr=0.8, fire=None, aux=None,
     }
     meta["_logo"] = logo  # internal: for the layer background, removed before writing
     meta["_ghost"] = ghost
+    meta["_front"] = meta_front
     return im, m1, m2, m3, meta
 
 
@@ -331,26 +337,73 @@ def none(a, mx, s, lum, excl):
 
 
 # --- aux mask functions -----------------------------------------------------
+SKY_DARK = np.array([0.114, 0.114, 0.106], np.float32)  # the silhouette's flat colour (#1d1d1b)
+
+
+def skyline(a):
+    """Leipzig: the dark skyline, birds included, as a rigid front layer.
+    Returns (alpha, front rgb, hole to paint out of the background, lit windows).
+    Alpha is unmixed against the painted-out background, so the anti-aliased edge stays smooth when it moves;
+    small enclosed openings (lit windows) belong to the building and keep their original colour."""
+    H, W = a.shape[:2]
+    mx, s, lum = hsv(a)
+    zone = rect_mask(a.shape, (0, 560, W, H))  # below the splatter in the top-left corner
+    seed = (lum < 0.2) & (s < 0.25) & zone
+    lab, n = ndi.label(seed)
+    sizes = ndi.sum(seed, lab, range(1, n + 1))
+    keep = np.zeros(n + 1, bool); keep[1:] = sizes >= 6
+    seed = keep[lab]
+    # thin soft lines (bridge lattice, outline building) never get that dark: find them against a background
+    # with thin dark lines closed away, and keep what hangs on to the solid silhouette
+    bgc = np.stack([ndi.grey_closing(a[..., c], size=(11, 11)) for c in range(3)], -1)
+    d = bgc - SKY_DARK
+    ac = ((bgc - a) * d).sum(-1) / np.maximum((d * d).sum(-1), 1e-4)
+    cand = (ac > 0.15) & zone
+    lab, n = ndi.label(cand | seed)
+    hit = np.unique(lab[seed]); hit = hit[hit > 0]
+    dark = np.isin(lab, hit) & (ac > 0.45) | seed
+    holes = ndi.binary_fill_holes(dark) & ~dark
+    lab, n = ndi.label(holes)
+    sizes = ndi.sum(holes, lab, range(1, n + 1))
+    keep = np.zeros(n + 1, bool); keep[1:] = sizes <= 600  # windows, arch gaps; not the open outline building
+    small = keep[lab]
+    solid = dark | small
+    # paint out generously: the soft edge and any darkened pixel next to it, or a dark ghost edge shows when it moves
+    hole = ndi.binary_dilation(solid, iterations=4) | (ndi.binary_dilation(solid, iterations=9) & (ac > 0.05))
+    bg = inpaint(a, hole, sigmas=(2, 4, 8, 16, 32, 64, 128))
+    d = bg - SKY_DARK
+    al = ((bg - a) * d).sum(-1) / np.maximum((d * d).sum(-1), 1e-4)
+    al = np.clip(al, 0, 1) * ndi.binary_dilation(solid, iterations=3)
+    al = np.where(ndi.binary_dilation(small, iterations=1) | ndi.binary_erosion(dark, iterations=1), 1.0, al)
+    # where nothing of the silhouette shows (gaps in the colonnade, between masts), the background is the original
+    w = np.clip(al / 0.06, 0, 1)[..., None]
+    bg = a * (1 - w) + bg * w
+    # front colour: exact where the edge is mostly silhouette (keeps the original edge tone, no light halo
+    # from a smoothed background estimate), the flat tone at the faint outer fringe
+    f = (a - (1 - al[..., None]) * bg) / np.maximum(al[..., None], 1e-3)
+    k = np.clip((al - 0.15) / 0.35, 0, 1)[..., None]
+    front = np.clip(SKY_DARK + (f - SKY_DARK) * k * k * (3 - 2 * k), 0, 1)
+    front = np.where((al >= 0.999)[..., None], a, front)
+    # lit windows: small light openings inside the buildings, not the gaps in the bridge lattice on the left
+    win = small & (lum > 0.3) & ~rect_mask(a.shape, (0, 0, 505, H))
+    lab, n = ndi.label(win)
+    sizes = ndi.sum(win, lab, range(1, n + 1))
+    keep = np.zeros(n + 1, bool); keep[1:] = (sizes >= 3) & (sizes <= 140)
+    win = keep[lab]
+    return al.astype(np.float32), front.astype(np.float32), hole, win, bg
+
+
 def aux_leipzig(a, mx, s, lum, logo):
     H, W = a.shape[:2]
     chev = rect_mask(a.shape, (360, 200, 680, 280)) & (lum > 0.55)
     chev = blur(chev.astype(np.float32), 1.2)
-    # skyline windows: light dots inside dark buildings (bottom area)
-    dark = (lum < 0.16)
-    dark_area = ndi.binary_closing(dark, iterations=6) & ndi.binary_fill_holes(dark)
-    dark_near = ndi.binary_dilation(dark, iterations=4)
-    win = (lum > 0.3) & dark_near & rect_mask(a.shape, (150, 780, 1800, 1080))
-    win = win & ~ndi.binary_dilation(lum > 0.3, iterations=0).__and__(~dark_near)
-    lab, n = ndi.label(win)
-    sizes = ndi.sum(win, lab, range(1, n + 1)) if n else np.array([])
-    keep = np.zeros(n + 1, bool)
-    keep[1:] = (sizes >= 3) & (sizes <= 140)
-    win = keep[lab]
-    # skyline silhouette (for subtle rim light)
-    sky = rect_mask(a.shape, (0, 520, W, H)) & (lum < 0.15)
-    sky = ndi.binary_opening(sky, iterations=2)
-    edge = blur(sky.astype(np.float32), 3) * (1 - sky)
-    return chev, blur(win.astype(np.float32), 0.8), np.clip(edge * 2.5, 0, 1)
+    al, _, _, win, _ = skyline(a)
+    # rim light along the silhouette, outside it; not around birds and thin masts (opening drops them)
+    sky = ndi.binary_opening(al > 0.5, iterations=2)
+    lab, n = ndi.label(sky)
+    sky = lab == (np.argmax(ndi.sum(sky, lab, range(1, n + 1))) + 1)  # the city, not the birds
+    edge = blur(sky.astype(np.float32), 3) * (1 - al)
+    return chev, blur(win.astype(np.float32), 0.6), np.clip(edge * 2.5, 0, 1)
 
 
 def aux_pattern(a, mx, s, lum, logo):
@@ -403,7 +456,8 @@ WALLS = {
                       logo_mode="owl", layer=True),
     "pattern-scroll": dict(file="wallpaper_nde.png", logo_rect=(575, 200, 1365, 705), text_rects=[(640, 710, 1285, 870)], fire=none, aux=aux_pattern,
                            logo_mode="owl", layer=True),
-    "leipzig":   dict(file="Wallpaper-2.png", logo_rect=(415, 270, 1580, 1010), text_rects=[(100, 60, 1830, 290)], eye_thr=0.72, eye_rect=(860, 690, 1120, 775), eye_sat=0.7, logo_mode="none", depth_from="aux3", text_mode="white", fire=none, aux=aux_leipzig),
+    "leipzig":   dict(file="Wallpaper-2.png", logo_rect=(415, 270, 1580, 1010), text_rects=[(100, 60, 1830, 290)], eye_thr=0.72, eye_rect=(860, 690, 1120, 775), eye_sat=0.7, logo_mode="none", depth_from="aux3", text_mode="white", fire=none, aux=aux_leipzig,
+                      layer=True, front=skyline),
 }
 
 # --- marquee for the "pattern-scroll" wallpaper ------------------------------
@@ -596,12 +650,20 @@ if __name__ == "__main__":
         im, m1, m2, m3, meta = build(key, **cfg)
         logo = meta.pop("_logo")
         ghost = meta.pop("_ghost")
+        fr = meta.pop("_front")
         extra = {}
         if key == "pattern-scroll":
             im, tile_b64, mq = make_marquee(cfg["file"], ghost)
             extra = {"tile": "data:image/png;base64," + tile_b64}
             meta["marquee"] = mq
-        if cfg.get("layer"):  # background with the logo painted out, revealed behind the moving front layer
+        if fr is not None:  # front layer from a function: paint it out of the background, unmixed colour in front
+            fal, fimg, bg = fr
+            bg_im = Image.fromarray((np.clip(bg, 0, 1) * 255).astype(np.uint8))
+            bg_im.save(os.path.join(DEBUG, f"{key}_bg.png"))
+            extra["imageBg"] = "data:image/jpeg;base64," + jpg_b64(bg_im)
+            im = Image.fromarray((np.clip(fimg, 0, 1) * 255).astype(np.uint8))
+            im.save(os.path.join(DEBUG, f"{key}_front.png"))
+        elif cfg.get("layer"):  # background with the logo painted out, revealed behind the moving front layer
             arr = np.asarray(im).astype(np.float32) / 255.0
             hole = ndi.binary_dilation(logo, iterations=3)
             # fill only from the dark base: thin type strokes next to the logo would smear into the hole as streaks
