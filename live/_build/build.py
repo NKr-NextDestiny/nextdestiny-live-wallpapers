@@ -54,9 +54,9 @@ WALLS = {
     "leipzig": dict(title="NDE Leipzig", src="Wallpaper-2.png",
                     fx=dict(chev=1.0, chevBox=[360 / 1920, 0, 680 / 1920, 1], win=1.0, rim=0.5, rimCol=[1, 0.55, 0.15], eyes=0.8, eyeCol=[1, 0.97, 0.85],
                             sweep=0.7, sweepPeriod=8, sweepCol=[1, 1, 1], logoBox=[100 / 1920, 60 / 1080, 1830 / 1920, 290 / 1080],
-                            rays=0.2, raySrc=[0.5, -0.2], rayCol=[1, 0.78, 0.45], raySpread=0.9, fog=0.05, fogCol=[1, 0.6, 0.25], depth=1.2, ca=0.5, vig=0.25),
+                            rays=0.2, raySrc=[0.5, -0.2], rayCol=[1, 0.78, 0.45], raySpread=0.9, fog=0.05, fogCol=[1, 0.6, 0.25], depth=1.2, ca=0.0, vig=0.25, sharp=0.0),
                     particles=[dict(type="dust", count=150, color=[1, 0.82, 0.55]), dict(type="mote", count=20, color=[1, 0.8, 0.5])],
-                    flareEvery=[7, 12]),
+                    flareEvery=[7, 12], front="skyline"),  # the skyline (with the birds) is the rigid front layer
 }
 
 # Steam Workshop text (Wallpaper Engine reads it from project.json): what moves, English + German
